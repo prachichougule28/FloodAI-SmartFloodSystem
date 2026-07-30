@@ -1,0 +1,460 @@
+```html
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Live Monitoring Center</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI;
+}
+
+body{
+background:#081326;
+color:white;
+padding:30px;
+}
+
+.back-btn{
+position:fixed;
+top:20px;
+left:20px;
+background:#2563eb;
+padding:12px 20px;
+border-radius:12px;
+color:white;
+text-decoration:none;
+font-weight:bold;
+}
+
+.container{
+max-width:1500px;
+margin:auto;
+}
+
+h1{
+text-align:center;
+font-size:50px;
+margin-bottom:10px;
+}
+
+.subtitle{
+text-align:center;
+color:#94a3b8;
+margin-bottom:30px;
+}
+
+.cards{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:20px;
+margin-bottom:25px;
+}
+
+.card{
+background:rgba(255,255,255,.05);
+padding:25px;
+border-radius:20px;
+text-align:center;
+}
+
+.value{
+font-size:40px;
+font-weight:bold;
+margin-top:10px;
+}
+
+.panel{
+background:rgba(255,255,255,.05);
+padding:25px;
+border-radius:25px;
+}
+
+.chart-box{
+height:500px;
+}
+
+.status{
+margin-top:20px;
+display:flex;
+justify-content:space-between;
+font-size:18px;
+}
+
+.online{
+color:#22c55e;
+font-weight:bold;
+}
+
+.offline{
+color:#ef4444;
+font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<a href="/dashboard" class="back-btn">
+← Dashboard
+</a>
+
+<div class="container">
+
+<h1>📡 Live Monitoring Center</h1>
+
+<p class="subtitle">
+Real-Time AI Flood Intelligence
+</p>
+
+<div class="cards">
+
+<div class="card">
+<h3>Water Level</h3>
+<div class="value" id="water">--</div>
+</div>
+
+<div class="card">
+<h3>Risk Status</h3>
+<div class="value" id="risk">--</div>
+</div>
+
+<div class="card">
+<h3>AI Confidence</h3>
+<div class="value" id="probability">--</div>
+</div>
+
+<div class="card">
+<h3>Sensor</h3>
+<div class="value" id="sensor">
+🔴 OFFLINE
+</div>
+</div>
+
+</div>
+
+<div class="panel">
+
+<h2>Live Water Trend</h2>
+
+<div class="chart-box">
+
+<canvas id="chart"></canvas>
+
+</div>
+
+<div class="status">
+
+<div>
+
+Sensor Status :
+
+<span id="sensorText" class="online">
+
+ONLINE
+
+</span>
+
+</div>
+
+<div id="updated">
+
+Last Sensor Update : --
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<div id="livePopup"
+style="
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,.85);
+z-index:9999;
+justify-content:center;
+align-items:center;
+">
+
+<div
+style="
+background:#dc2626;
+padding:40px;
+border-radius:20px;
+width:500px;
+text-align:center;
+color:white;
+">
+
+<h1>
+🚨 FLOOD DETECTED
+</h1>
+
+<h2 id="livePopupRisk"></h2>
+
+<h3 id="livePopupProb"></h3>
+
+<p>
+Move to higher ground immediately.
+</p>
+
+<br>
+
+<button
+onclick="closeLivePopup()"
+style="
+padding:15px 30px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+">
+Acknowledge
+</button>
+
+</div>
+
+</div>
+
+<audio
+id="alarmAudio"
+src="/static/alarm.mp3">
+</audio>
+
+<script>
+
+let chart;
+
+let floodPopupShown=false;
+
+async function loadData(){
+
+const response=
+await fetch("/live-data");
+
+const data=
+await response.json();
+
+document.getElementById(
+"water"
+).innerText=
+data.water_level+" cm";
+
+document.getElementById(
+"risk"
+).innerText=
+data.risk;
+
+document.getElementById(
+"probability"
+).innerText=
+data.probability+"%";
+
+const sensor=
+document.getElementById(
+"sensor"
+);
+
+const sensorText=
+document.getElementById(
+"sensorText"
+);
+
+if(
+data.sensor_status=="ONLINE"
+){
+
+sensor.innerHTML=
+"🟢 ONLINE";
+
+sensor.style.color=
+"#22c55e";
+
+sensorText.innerText=
+"ONLINE";
+
+sensorText.className=
+"online";
+
+}
+
+else{
+
+sensor.innerHTML=
+"🔴 OFFLINE";
+
+sensor.style.color=
+"#ef4444";
+
+sensorText.innerText=
+"OFFLINE";
+
+sensorText.className=
+"offline";
+
+}
+
+document.getElementById(
+"updated"
+).innerText=
+"Last Sensor Update : "
++
+data.last_update
++
+" sec ago";
+
+if(
+data.risk=="Flood"
+&&
+!floodPopupShown
+){
+
+showLivePopup(
+data.risk,
+data.probability
+);
+
+floodPopupShown=true;
+
+}
+
+if(
+data.risk!="Flood"
+){
+
+floodPopupShown=false;
+
+}
+
+if(!chart){
+
+chart=
+new Chart(
+document.getElementById(
+"chart"
+),
+{
+
+type:"line",
+
+data:{
+
+labels:
+data.history.map(
+(_,i)=>i+1
+),
+
+datasets:[{
+
+label:"Water Level",
+
+data:data.history,
+
+borderWidth:3
+
+}]
+
+}
+
+}
+
+);
+
+}
+
+else{
+
+chart.data.labels=
+data.history.map(
+(_,i)=>i+1
+);
+
+chart.data.datasets[0].data=
+data.history;
+
+chart.update();
+
+}
+
+}
+
+function showLivePopup(
+risk,
+probability
+){
+
+document.getElementById(
+"livePopupRisk"
+).innerText=
+risk;
+
+document.getElementById(
+"livePopupProb"
+).innerText=
+probability+"%";
+
+document.getElementById(
+"livePopup"
+).style.display=
+"flex";
+
+const audio=
+document.getElementById(
+"alarmAudio"
+);
+
+audio.currentTime=0;
+
+audio.play().catch(
+err=>console.log(err)
+);
+
+}
+
+function closeLivePopup(){
+
+document.getElementById(
+"livePopup"
+).style.display=
+"none";
+
+const audio=
+document.getElementById(
+"alarmAudio"
+);
+
+audio.pause();
+
+audio.currentTime=0;
+
+}
+
+loadData();
+
+setInterval(
+loadData,
+5000
+);
+
+</script>
+
+</body>
+
+</html>
+```

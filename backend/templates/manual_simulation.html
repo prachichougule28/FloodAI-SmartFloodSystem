@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Manual Simulation Lab</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI;
+}
+
+body{
+background:#081326;
+color:white;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+.container{
+width:800px;
+background:rgba(255,255,255,.05);
+padding:40px;
+border-radius:25px;
+backdrop-filter:blur(10px);
+text-align:center;
+}
+
+h1{
+margin-bottom:20px;
+}
+
+.subtitle{
+color:#9ca3af;
+margin-bottom:30px;
+}
+
+input{
+width:300px;
+padding:15px;
+border:none;
+border-radius:12px;
+font-size:18px;
+text-align:center;
+margin-bottom:20px;
+}
+
+button{
+padding:15px 40px;
+background:#2563eb;
+border:none;
+border-radius:12px;
+color:white;
+font-size:18px;
+cursor:pointer;
+}
+
+button:hover{
+background:#1d4ed8;
+}
+
+.result{
+margin-top:30px;
+display:none;
+}
+
+.gauge{
+width:180px;
+height:180px;
+border-radius:50%;
+margin:20px auto;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:32px;
+font-weight:bold;
+}
+
+.safe{
+background:#16a34a;
+}
+
+.warning{
+background:#f59e0b;
+}
+
+.flood{
+background:#dc2626;
+}
+
+.recommendation{
+margin-top:20px;
+padding:20px;
+background:rgba(255,255,255,.05);
+border-radius:15px;
+line-height:1.8;
+}
+
+.back-btn{
+position:fixed;
+top:25px;
+left:25px;
+
+padding:12px 20px;
+
+background:rgba(37,99,235,.9);
+color:white;
+
+text-decoration:none;
+
+border-radius:12px;
+
+font-weight:bold;
+
+transition:.3s;
+
+z-index:999;
+}
+
+.back-btn:hover{
+transform:translateX(-5px);
+background:#1d4ed8;
+}
+</style>
+
+</head>
+
+<body>
+<a href="/dashboard" class="back-btn">
+← Dashboard
+</a>
+<div class="container">
+
+<h1>🧪 Manual Flood Simulation Lab</h1>
+
+<p class="subtitle">
+Test FloodAI predictions with custom water levels
+</p>
+
+<input
+type="number"
+id="level"
+placeholder="Enter Water Level (cm)"
+>
+
+<br>
+
+<button onclick="runPrediction()">
+Run AI Prediction
+</button>
+
+<div class="result" id="result">
+
+<div id="gauge" class="gauge">
+--
+</div>
+
+<h2 id="risk">
+--
+</h2>
+
+<div class="recommendation" id="recommendation">
+</div>
+
+</div>
+
+</div>
+
+<div id="alertPopup"
+style="
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,.85);
+z-index:9999;
+justify-content:center;
+align-items:center;
+">
+
+<div id="popupBox"
+style="
+padding:40px;
+border-radius:20px;
+text-align:center;
+width:500px;
+color:white;
+">
+
+<h1 id="popupTitle"></h1>
+
+<h2 id="popupProbability"></h2>
+
+<p id="popupMessage"></p>
+
+<br>
+
+<button
+onclick="closePopup()"
+style="
+padding:15px 30px;
+border:none;
+border-radius:10px;
+cursor:pointer;
+">
+Close
+</button>
+
+</div>
+
+</div>
+
+<audio
+id="alarmAudio"
+src="/static/alarm.mp3">
+</audio>
+
+<script>
+
+async function runPrediction(){
+
+    const level =
+    document.getElementById("level").value;
+
+    if(!level){
+
+        alert(
+            "Please enter water level"
+        );
+
+        return;
+    }
+
+    const response =
+    await fetch("/predict",{
+
+        method:"POST",
+
+        headers:{
+            "Content-Type":
+            "application/json"
+        },
+
+        body:JSON.stringify({
+            water_level:Number(level)
+        })
+
+    });
+
+    const data =
+    await response.json();
+    console.log(data);
+
+    alert("Risk = " + data.risk);
+
+    showAlertPopup(
+        data.risk,
+        data.probability
+    );
+
+    const result =
+    document.getElementById("result");
+
+    const gauge =
+    document.getElementById("gauge");
+
+    const risk =
+    document.getElementById("risk");
+
+    const recommendation =
+    document.getElementById("recommendation");
+
+    result.style.display="block";
+
+    gauge.innerText =
+    data.probability + "%";
+
+    risk.innerText =
+    data.risk;
+
+    if(data.risk==="Safe"){
+
+        gauge.className =
+        "gauge safe";
+
+        recommendation.innerHTML =
+        "✅ Water level is safe. Continue monitoring.";
+
+    }
+
+    else if(data.risk==="Warning"){
+
+        gauge.className =
+        "gauge warning";
+
+        recommendation.innerHTML =
+        "⚠️ Risk increasing. Stay alert and monitor updates.";
+
+    }
+
+    else{
+
+        gauge.className =
+        "gauge flood";
+
+        recommendation.innerHTML =
+        "🚨 Flood risk detected. Immediate precautions recommended.";
+
+    }
+
+    /* POPUP */
+
+    if(
+    data.risk==="Warning" ||
+    data.risk==="Flood"
+){
+
+    const audio =
+    document.getElementById(
+        "alarmAudio"
+    );
+
+    audio.currentTime = 0;
+
+    audio.play();
+
+    showAlertPopup(
+        data.risk,
+        data.probability
+    );
+
+}
+
+}
+
+
+/* ===========================
+   ALERT POPUP
+=========================== */
+
+function showAlertPopup(
+    risk,
+    probability
+){
+
+    const popup =
+    document.getElementById(
+        "alertPopup"
+    );
+
+    const box =
+    document.getElementById(
+        "popupBox"
+    );
+
+    const title =
+    document.getElementById(
+        "popupTitle"
+    );
+
+    const prob =
+    document.getElementById(
+        "popupProbability"
+    );
+
+    const msg =
+    document.getElementById(
+        "popupMessage"
+    );
+
+    if(risk==="Warning"){
+
+        box.style.background =
+        "#f59e0b";
+
+        title.innerText =
+        "⚠️ WARNING";
+
+        msg.innerText =
+        "Conditions indicate elevated flood risk. Stay alert.";
+
+    }
+
+    else if(risk==="Flood"){
+
+        box.style.background =
+        "#dc2626";
+
+        title.innerText =
+        "🚨 FLOOD ALERT";
+
+        msg.innerText =
+        "Move to higher ground immediately.";
+
+        const audio =
+        document.getElementById(
+            "alarmAudio"
+        );
+
+        audio.currentTime = 0;
+
+        audio.play()
+        .catch(err =>
+            console.log(
+                err
+            )
+        );
+
+    }
+
+    prob.innerText =
+    "Probability: " +
+    probability +
+    "%";
+
+    popup.style.display =
+    "flex";
+}
+
+
+/* ===========================
+   CLOSE POPUP
+=========================== */
+
+function closePopup(){
+
+    document.getElementById(
+        "alertPopup"
+    ).style.display =
+    "none";
+
+    const audio =
+    document.getElementById(
+        "alarmAudio"
+    );
+
+    audio.pause();
+
+    audio.currentTime = 0;
+
+}
+
+</script>
+
+</body>
+
+</html>

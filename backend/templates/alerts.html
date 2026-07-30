@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Alert Center</title>
+
+<style>
+
+body{
+background:#081326;
+color:white;
+font-family:Segoe UI;
+padding:40px;
+}
+
+h1{
+margin-bottom:30px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,td{
+padding:15px;
+border-bottom:1px solid #334155;
+text-align:left;
+}
+
+th{
+background:#13233f;
+}
+
+.safe{
+color:#22c55e;
+}
+
+.warning{
+color:#f59e0b;
+}
+
+.flood{
+color:#ef4444;
+}
+
+.back-btn{
+position:fixed;
+top:25px;
+left:25px;
+
+padding:12px 20px;
+
+background:rgba(37,99,235,.9);
+color:white;
+
+text-decoration:none;
+
+border-radius:12px;
+
+font-weight:bold;
+
+transition:.3s;
+
+z-index:999;
+}
+
+.back-btn:hover{
+transform:translateX(-5px);
+background:#1d4ed8;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<a href="/dashboard" class="back-btn">
+← Dashboard
+</a>
+
+<h1>🚨 Alert Center</h1>
+
+<table>
+
+<thead>
+
+<tr>
+<th>Time</th>
+<th>Status</th>
+<th>Confidence</th>
+</tr>
+
+</thead>
+
+<tbody id="alerts">
+
+</tbody>
+
+</table>
+
+<script>
+
+async function loadAlerts(){
+
+const response =
+await fetch("/alert-data");
+
+const data =
+await response.json();
+
+let html = "";
+
+data.forEach(alert=>{
+
+let cls = alert.risk.toLowerCase();
+
+html += `
+<tr>
+<td>${alert.time}</td>
+<td class="${cls}">
+${alert.risk}
+</td>
+<td>
+${alert.probability}%
+</td>
+</tr>
+`;
+
+});
+
+document.getElementById("alerts")
+.innerHTML = html;
+
+}
+
+loadAlerts();
+
+</script>
+
+</body>
+
+</html>

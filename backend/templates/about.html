@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>About Flood-AI</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Segoe UI;
+}
+
+body{
+background:#081326;
+color:white;
+}
+
+.container{
+width:90%;
+max-width:1400px;
+margin:auto;
+padding:40px;
+}
+
+.hero{
+text-align:center;
+margin-bottom:50px;
+}
+
+.hero h1{
+font-size:60px;
+margin-bottom:15px;
+}
+
+.hero p{
+font-size:22px;
+color:#9ca3af;
+}
+
+.section{
+background:rgba(255,255,255,.05);
+padding:30px;
+border-radius:20px;
+margin-bottom:25px;
+}
+
+.section h2{
+margin-bottom:20px;
+color:#60a5fa;
+}
+
+.cards{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:20px;
+}
+
+.card{
+background:rgba(255,255,255,.05);
+padding:20px;
+border-radius:15px;
+}
+
+.card h3{
+margin-bottom:10px;
+}
+
+.tech{
+text-align:center;
+font-size:18px;
+padding:15px;
+background:#13233f;
+border-radius:12px;
+}
+
+.team-member{
+padding:15px;
+background:#13233f;
+border-radius:12px;
+margin-bottom:10px;
+}
+
+.footer{
+text-align:center;
+margin-top:40px;
+color:#94a3b8;
+}
+
+.back-btn{
+position:fixed;
+top:25px;
+left:25px;
+
+padding:12px 20px;
+
+background:rgba(37,99,235,.9);
+color:white;
+
+text-decoration:none;
+
+border-radius:12px;
+
+font-weight:bold;
+
+transition:.3s;
+
+z-index:999;
+}
+
+.back-btn:hover{
+transform:translateX(-5px);
+background:#1d4ed8;
+}
+
+</style>
+
+</head>
+
+<body>
+<a href="/dashboard" class="back-btn">
+← Dashboard
+</a>
+<div class="container">
+
+<div class="hero">
+
+<h1>🌊 FloodAI Sentinel</h1>
+
+<p>
+Predict • Prevent • Protect
+</p>
+
+</div>
+
+<div class="section">
+
+<h2>📌 Problem Statement</h2>
+
+<p>
+
+Floods are among the most destructive natural disasters.
+Traditional warning systems often provide alerts only after
+water levels reach dangerous conditions. There is a need
+for a smart, real-time flood monitoring and prediction
+system capable of providing early warnings using AI and IoT.
+
+</p>
+
+</div>
+
+<div class="section">
+
+<h2>🎯 Project Objectives</h2>
+
+<ul>
+
+<li>Monitor water levels using IoT sensors.</li>
+
+<li>Predict flood risk using Machine Learning.</li>
+
+<li>Provide real-time monitoring dashboard.</li>
+
+<li>Generate early warning alerts.</li>
+
+<li>Assist communities in disaster preparedness.</li>
+
+</ul>
+
+</div>
+
+<div class="section">
+
+<h2>⚙️ System Workflow</h2>
+
+<p>
+
+ESP32 + Ultrasonic Sensor
+
+➡ PostgreSQL Database
+
+➡ Feature Engineering
+
+➡ Random Forest Model
+
+➡ Risk Prediction
+
+➡ Dashboard + Twilio Alerts
+
+</p>
+
+</div>
+
+<div class="section">
+
+<h2>💻 Technology Stack</h2>
+
+<div class="cards">
+
+<div class="tech">ESP32</div>
+
+<div class="tech">Ultrasonic Sensor</div>
+
+<div class="tech">Python</div>
+
+<div class="tech">Flask</div>
+
+<div class="tech">PostgreSQL</div>
+
+<div class="tech">Random Forest</div>
+
+<div class="tech">HTML/CSS/JavaScript</div>
+
+<div class="tech">Twilio</div>
+
+<div class="tech">Leaflet Maps</div>
+
+</div>
+
+</div>
+
+<div class="section">
+
+<h2>🧠 Machine Learning Model</h2>
+
+<p>
+
+The system uses a Random Forest Classifier trained on
+historical flood telemetry data. The model learns patterns
+from water-level variations and engineered temporal
+features to classify flood risk into Safe, Warning,
+and Flood categories.
+
+</p>
+
+<br>
+
+<p>
+
+Features Used:
+
+</p>
+
+<ul>
+
+<li>Water Level</li>
+
+<li>Rate of Rise</li>
+
+<li>Level Change</li>
+
+<li>Rolling Average</li>
+
+</ul>
+
+</div>
+
+<div class="section">
+
+
+</div>
+
+<div class="section">
+
+<h2>🚀 Future Scope</h2>
+
+<ul>
+
+<li>Cloud Deployment (AWS / Azure)</li>
+
+<li>Integration with IMD Weather APIs</li>
+
+<li>Mobile Application</li>
+
+<li>Multiple Sensor Networks</li>
+
+<li>GIS-based Flood Visualization</li>
+
+<li>Advanced Deep Learning Models</li>
+
+</ul>
+
+</div>
+
+<div class="footer">
+
+FloodAI Sentinel © 2026
+
+<br>
+
+AI-Powered Flood Prediction & Early Warning System
+
+</div>
+
+</div>
+
+</body>
+</html>
